@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SwiftRide — Ride-Hailing Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & TOKENS ─────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --night:#0a0c10;
+  --panel:#12151c;
+  --surface:#1a1e28;
+  --card:#21263300;
+  --border:#ffffff12;
+  --border-s:#ffffff22;
+  --accent:#f5c842;
+  --accent2:#ff6b35;
+  --teal:#2dd4bf;
+  --red:#ef4444;
+  --green:#22c55e;
+  --blue:#3b82f6;
+  --purple:#a78bfa;
+  --text:#f0f2f7;
+  --muted:#8892a4;
+  --font-head:'Syne',sans-serif;
+  --font-body:'DM Sans',sans-serif;
+  --r:12px;
+  --r-lg:20px;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--night);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ── UTILITY ─────────────────────────────────────────── */
+.flex{display:flex}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-between{justify-content:space-between}.justify-center{justify-content:center}.gap-2{gap:8px}.gap-3{gap:12px}.gap-4{gap:16px}.gap-6{gap:24px}.w-full{width:100%}.text-sm{font-size:13px}.text-xs{font-size:11px}.text-lg{font-size:18px}.text-xl{font-size:22px}.text-2xl{font-size:28px}.font-600{font-weight:600}.font-700{font-weight:700}.font-800{font-weight:800}.mt-2{margin-top:8px}.mt-3{margin-top:12px}.mt-4{margin-top:16px}.mt-6{margin-top:24px}.mb-2{margin-bottom:8px}.mb-4{margin-bottom:16px}.hidden{display:none!important}.muted{color:var(--muted)}.accent{color:var(--accent)}.green{color:var(--green)}.red{color:var(--red)}.teal{color:var(--teal)}
+
+/* ── LANDING ─────────────────────────────────────────── */
+#landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:2rem}
+.landing-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,#f5c84218 0%,transparent 60%),radial-gradient(ellipse 40% 40% at 80% 80%,#ff6b3514 0%,transparent 60%)}
+.grid-overlay{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:60px 60px;opacity:.3}
+.logo{font-family:var(--font-head);font-size:52px;font-weight:800;letter-spacing:-2px;position:relative;z-index:1}
+.logo span{color:var(--accent)}
+.tagline{color:var(--muted);font-size:16px;margin-top:8px;position:relative;z-index:1;letter-spacing:.5px}
+.portal-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;max-width:760px;width:100%;margin-top:48px;position:relative;z-index:1}
+.portal-card{background:var(--panel);border:0.5px solid var(--border-s);border-radius:var(--r-lg);padding:32px 28px;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;position:relative;overflow:hidden}
+.portal-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .2s}
+.portal-card:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 20px 60px #f5c84218}
+.portal-card .icon{font-size:36px;margin-bottom:16px}
+.portal-card h2{font-family:var(--font-head);font-size:20px;font-weight:700;margin-bottom:8px}
+.portal-card p{color:var(--muted);font-size:13px;line-height:1.6}
+.portal-card.driver{border-color:#2dd4bf44}.portal-card.driver:hover{border-color:var(--teal);box-shadow:0 20px 60px #2dd4bf18}
+.portal-card.admin{border-color:#a78bfa44}.portal-card.admin:hover{border-color:var(--purple);box-shadow:0 20px 60px #a78bfa18}
+.portal-tag{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:99px;margin-bottom:14px}
+.tag-pass{background:#f5c84220;color:var(--accent)}
+.tag-driver{background:#2dd4bf20;color:var(--teal)}
+.tag-admin{background:#a78bfa20;color:var(--purple)}
+
+/* ── APP SHELL ───────────────────────────────────────── */
+#app{display:none;flex-direction:column;min-height:100vh}
+.topbar{height:56px;background:var(--panel);border-bottom:0.5px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:16px;position:sticky;top:0;z-index:100}
+.topbar-logo{font-family:var(--font-head);font-weight:800;font-size:20px;letter-spacing:-1px}
+.topbar-logo span{color:var(--accent)}
+.topbar-role{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:99px}
+.role-pass{background:#f5c84220;color:var(--accent)}
+.role-driver{background:#2dd4bf20;color:var(--teal)}
+.role-admin{background:#a78bfa20;color:var(--purple)}
+.topbar-user{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px}
+.avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.back-btn{background:none;border:0.5px solid var(--border-s);border-radius:8px;color:var(--muted);cursor:pointer;padding:6px 12px;font-size:12px;font-family:var(--font-body);transition:all .15s}
+.back-btn:hover{color:var(--text);border-color:var(--border-s)}
+
+.main-content{display:grid;grid-template-columns:220px 1fr;flex:1;overflow:hidden}
+.sidebar{background:var(--panel);border-right:0.5px solid var(--border);padding:16px 12px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r);cursor:pointer;font-size:13px;color:var(--muted);transition:all .15s;position:relative}
+.nav-item:hover{background:var(--surface);color:var(--text)}
+.nav-item.active{background:var(--surface);color:var(--text)}
+.nav-item.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
+.nav-item.active.teal-nav::before{background:var(--teal)}
+.nav-item.active.purple-nav::before{background:var(--purple)}
+.nav-icon{font-size:16px;width:20px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;border-radius:99px;font-size:10px;padding:1px 7px;font-weight:600}
+
+.page-area{overflow-y:auto;padding:24px;background:var(--night)}
+
+/* ── CARDS & COMPONENTS ──────────────────────────────── */
+.card{background:var(--panel);border:0.5px solid var(--border);border-radius:var(--r-lg);padding:20px}
+.card-sm{background:var(--panel);border:0.5px solid var(--border);border-radius:var(--r);padding:16px}
+.section-head{font-family:var(--font-head);font-size:22px;font-weight:700;margin-bottom:4px}
+.section-sub{color:var(--muted);font-size:13px;margin-bottom:24px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+
+.stat-card{background:var(--panel);border:0.5px solid var(--border);border-radius:var(--r);padding:20px}
+.stat-label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.stat-val{font-family:var(--font-head);font-size:32px;font-weight:800;line-height:1}
+.stat-delta{font-size:12px;margin-top:6px;color:var(--muted)}
+.stat-delta .up{color:var(--green)}.stat-delta .down{color:var(--red)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border-radius:var(--r);font-family:var(--font-body);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;border:none;white-space:nowrap}
+.btn-primary{background:var(--accent);color:#0a0c10;font-weight:700}
+.btn-primary:hover{background:#f0bc2a}
+.btn-teal{background:var(--teal);color:#0a0c10;font-weight:700}
+.btn-teal:hover{background:#26bfad}
+.btn-ghost{background:transparent;border:0.5px solid var(--border-s);color:var(--text)}
+.btn-ghost:hover{background:var(--surface)}
+.btn-red{background:#ef444420;color:var(--red);border:0.5px solid #ef444430}
+.btn-red:hover{background:#ef444430}
+.btn-green{background:#22c55e20;color:var(--green);border:0.5px solid #22c55e30}
+.btn-sm{padding:7px 14px;font-size:12px}
+.btn-lg{padding:14px 28px;font-size:15px;font-weight:700}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+.input{width:100%;background:var(--surface);border:0.5px solid var(--border-s);border-radius:var(--r);padding:10px 14px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none;transition:border-color .15s}
+.input:focus{border-color:var(--accent)}
+.input::placeholder{color:var(--muted)}
+.label{font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--muted);margin-bottom:6px;display:block;text-transform:uppercase}
+.form-group{display:flex;flex-direction:column;margin-bottom:16px}
+select.input{cursor:pointer}
+
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px;letter-spacing:.04em}
+.badge-green{background:#22c55e20;color:var(--green)}
+.badge-red{background:#ef444420;color:var(--red)}
+.badge-yellow{background:#f5c84220;color:var(--accent)}
+.badge-blue{background:#3b82f620;color:var(--blue)}
+.badge-purple{background:#a78bfa20;color:var(--purple)}
+.badge-gray{background:#ffffff12;color:var(--muted)}
+
+.divider{height:0.5px;background:var(--border);margin:16px 0}
+
+/* ── MAP PLACEHOLDER ─────────────────────────────────── */
+.map-box{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--r-lg);position:relative;overflow:hidden}
+.map-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:40px 40px}
+.map-road-h{position:absolute;background:#ffffff08;height:8px;left:0;right:0}
+.map-road-v{position:absolute;background:#ffffff08;width:8px;top:0;bottom:0}
+.map-pin{position:absolute;width:20px;height:20px;border-radius:50%;border:3px solid var(--night);transform:translate(-50%,-50%);z-index:2}
+.map-pin-pulse{position:absolute;width:36px;height:36px;border-radius:50%;transform:translate(-50%,-50%);z-index:1;animation:pulse 2s infinite}
+@keyframes pulse{0%{opacity:.6;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(2)}}
+.map-route{position:absolute;background:linear-gradient(90deg,var(--accent),var(--teal));height:3px;border-radius:99px;z-index:1;opacity:.8}
+.map-label{position:absolute;background:var(--panel);border:0.5px solid var(--border-s);border-radius:8px;padding:4px 10px;font-size:11px;font-weight:600;white-space:nowrap;z-index:3}
+
+/* ── RIDE FLOW ────────────────────────────────────────── */
+.ride-step{display:none}.ride-step.active{display:block}
+.steps-indicator{display:flex;gap:6px;margin-bottom:20px}
+.step-dot{width:8px;height:8px;border-radius:50%;background:var(--border-s)}
+.step-dot.done{background:var(--green)}.step-dot.current{background:var(--accent);box-shadow:0 0 8px #f5c84260}
+
+.driver-card{background:var(--surface);border:0.5px solid var(--border-s);border-radius:var(--r-lg);padding:16px;display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.driver-avatar{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:20px;font-weight:800;border:2px solid var(--teal);flex-shrink:0}
+.star-row{display:flex;gap:2px;margin-top:2px}
+.star{color:var(--accent);font-size:13px}
+
+/* ── SOS BUTTON ──────────────────────────────────────── */
+.sos-btn{width:72px;height:72px;border-radius:50%;background:var(--red);border:4px solid #ef444460;color:#fff;font-size:13px;font-weight:800;font-family:var(--font-head);cursor:pointer;transition:all .15s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 0 0 0 #ef444440;animation:sos-idle 3s infinite}
+@keyframes sos-idle{0%,100%{box-shadow:0 0 0 0 #ef444440}50%{box-shadow:0 0 0 12px #ef444400}}
+.sos-btn:hover{transform:scale(1.08);box-shadow:0 0 30px #ef444460}
+.sos-btn:active{transform:scale(.96)}
+
+/* ── TOAST ────────────────────────────────────────────── */
+#toast-container{position:fixed;top:72px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--panel);border:0.5px solid var(--border-s);border-radius:var(--r);padding:12px 16px;font-size:13px;min-width:240px;max-width:340px;animation:slide-in .2s ease;display:flex;gap:10px;align-items:flex-start}
+.toast-success{border-left:3px solid var(--green)}.toast-error{border-left:3px solid var(--red)}.toast-info{border-left:3px solid var(--teal)}.toast-warn{border-left:3px solid var(--accent)}
+@keyframes slide-in{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes slide-out{from{opacity:1}to{transform:translateX(120%);opacity:0}}
+
+/* ── MODAL ────────────────────────────────────────────── */
+.modal-overlay{position:fixed;inset:0;background:#000000b0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--panel);border:0.5px solid var(--border-s);border-radius:var(--r-lg);padding:28px;max-width:440px;width:100%;position:relative;animation:modal-in .2s ease}
+@keyframes modal-in{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.modal h2{font-family:var(--font-head);font-size:20px;font-weight:700;margin-bottom:8px}
+.modal-close{position:absolute;top:16px;right:16px;background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px}
+
+/* ── TABLE ────────────────────────────────────────────── */
+.table{width:100%;border-collapse:collapse;font-size:13px}
+.table th{text-align:left;padding:10px 14px;border-bottom:0.5px solid var(--border);color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.table td{padding:12px 14px;border-bottom:0.5px solid var(--border)}
+.table tr:hover td{background:#ffffff04}
+.table tr:last-child td{border-bottom:none}
+
+/* ── PROGRESS BAR ─────────────────────────────────────── */
+.progress-track{background:var(--surface);border-radius:99px;height:6px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;border-radius:99px;transition:width .5s ease}
+
+/* ── TOGGLE ───────────────────────────────────────────── */
+.toggle{position:relative;width:40px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-track{position:absolute;inset:0;background:var(--border-s);border-radius:99px;cursor:pointer;transition:.2s}
+.toggle input:checked+.toggle-track{background:var(--teal)}
+.toggle-track::after{content:'';position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:3px;left:3px;transition:.2s}
+.toggle input:checked+.toggle-track::after{transform:translateX(18px)}
+
+/* ── CHAT WIDGET ──────────────────────────────────────── */
+.chat-msg{display:flex;flex-direction:column;margin-bottom:10px}
+.chat-msg.sent{align-items:flex-end}
+.chat-bubble{max-width:72%;background:var(--surface);border-radius:var(--r);padding:8px 12px;font-size:13px;line-height:1.5}
+.chat-bubble.sent{background:#f5c84220;color:var(--text)}
+.chat-time{font-size:10px;color:var(--muted);margin-top:3px;padding:0 4px}
+
+/* ── RATING STARS ─────────────────────────────────────── */
+.rating-stars{display:flex;gap:6px}
+.rating-star{font-size:28px;cursor:pointer;color:var(--border-s);transition:color .1s}
+.rating-star.filled,.rating-star:hover{color:var(--accent)}
+
+/* ── ANIMATION ────────────────────────────────────────── */
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin 1s linear infinite}
+@keyframes fade-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fade-in{animation:fade-in .3s ease}
+
+/* ── DRIVER STATUS DOT ────────────────────────────────── */
+.status-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.status-dot.online{background:var(--green);box-shadow:0 0 6px var(--green)}
+.status-dot.busy{background:var(--accent);box-shadow:0 0 6px var(--accent)}
+.status-dot.offline{background:var(--muted)}
+
+/* ── SCROLLBAR ────────────────────────────────────────── */
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border-s);border-radius:99px}
+
+/* ── RESPONSIVE ───────────────────────────────────────── */
+@media(max-width:700px){.main-content{grid-template-columns:1fr}.sidebar{display:none}.page-area{padding:16px}}
+</style>
+</head>
+<body>
+
+<!-- ══ LANDING ══════════════════════════════════════════ -->
+<div id="landing">
+  <div class="landing-bg"></div>
+  <div class="grid-overlay"></div>
+  <div class="logo" style="font-family:'Syne',sans-serif">Swift<span>Ride</span></div>
+  <p class="tagline">The complete ride-hailing platform</p>
+
+  <div class="portal-cards">
+    <div class="portal-card passenger" onclick="enterPortal('passenger')">
+      <div class="portal-tag tag-pass">Passenger</div>
+      <div class="icon">🧭</div>
+      <h2>Book a Ride</h2>
+      <p>Book instantly or schedule ahead. Track your driver live. Pay safely in-app.</p>
+    </div>
+    <div class="portal-card driver" onclick="enterPortal('driver')">
+      <div class="portal-tag tag-driver">Driver</div>
+      <div class="icon">🚗</div>
+      <h2>Driver Portal</h2>
+      <p>Accept rides, update your route, track earnings, and manage your status.</p>
+    </div>
+    <div class="portal-card admin" onclick="enterPortal('admin')">
+      <div class="portal-tag tag-admin">Admin</div>
+      <div class="icon">⚡</div>
+      <h2>Control Centre</h2>
+      <p>Manage pricing, drivers, disputes, analytics, and the full platform.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP SHELL ════════════════════════════════════════ -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-logo" style="font-family:'Syne',sans-serif">Swift<span>Ride</span></div>
+    <span class="topbar-role" id="role-badge"></span>
+    <div class="topbar-user">
+      <span id="topbar-name" class="muted text-sm"></span>
+      <div class="avatar" id="topbar-avatar" style="background:#f5c84220;color:var(--accent)"></div>
+      <button class="back-btn" onclick="goLanding()">← Portal</button>
+    </div>
+  </div>
+  <div class="main-content">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="page-area" id="page-area"></div>
+  </div>
+</div>
+
+<!-- ══ TOAST ════════════════════════════════════════════ -->
+<div id="toast-container"></div>
+
+<!-- ══ MODAL CONTAINER ══════════════════════════════════ -->
+<div id="modal-container"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════════ */
+const STATE = {
+  role: null,
+  user: null,
+  currentNav: null,
+  rideState: 'idle', // idle | searching | matched | in-ride | rating | done
+  activeRide: null,
+  driverOnline: false,
+  driverFatigueHours: 7.5,
+  adminPricing: { base: 50, perKm: 18, perMin: 3, surge: 1.2, surgActive: false },
+  drivers: [
+    {id:'d1',name:'James Mwangi',rating:4.8,trips:1420,vehicle:'Toyota Fielder',plate:'KCA 234B',category:'Standard',status:'online',lat:52,lng:48},
+    {id:'d2',name:'Grace Njoki',rating:4.9,trips:890,vehicle:'Nissan Note',plate:'KDB 112F',category:'Standard',status:'online',lat:62,lng:55},
+    {id:'d3',name:'Peter Kamau',rating:4.6,trips:2300,vehicle:'Toyota Crown',plate:'KAJ 789C',category:'Premium',status:'busy',lat:38,lng:70},
+    {id:'d4',name:'Faith Wanjiru',rating:4.7,trips:560,vehicle:'Bajaj Boxer',plate:'KMFK 012',category:'Moto',status:'online',lat:72,lng:40},
+  ],
+  rides: [
+    {id:'R001',passenger:'Alice Kamau',driver:'James Mwangi',from:'CBD',to:'Westlands',fare:320,status:'completed',date:'2025-05-04',time:'08:22'},
+    {id:'R002',passenger:'Brian Otieno',driver:'Grace Njoki',from:'Karen',to:'Airport',fare:850,status:'completed',date:'2025-05-04',time:'10:45'},
+    {id:'R003',passenger:'Carol Muthoni',driver:'Peter Kamau',from:'Lavington',to:'Gigiri',fare:520,status:'in-progress',date:'2025-05-05',time:'09:10'},
+    {id:'R004',passenger:'David Njoroge',driver:'James Mwangi',from:'Eastleigh',to:'Kiambu',fare:680,status:'completed',date:'2025-05-03',time:'14:33'},
+  ],
+  disputes: [
+    {id:'D01',type:'Route deviation',passenger:'Alice Kamau',driver:'Peter Kamau',status:'open',date:'2025-05-04'},
+    {id:'D02',type:'Payment issue',passenger:'Brian Otieno',driver:'Grace Njoki',status:'resolved',date:'2025-05-03'},
+  ],
+  notifications: [],
+  chatMsgs: [
+    {from:'driver',text:"I'm 3 minutes away, just passing Nakumatt.",time:'09:12'},
+    {from:'passenger',text:'Ok, I am at the gate on the right.',time:'09:13'},
+  ],
+  selectedRating: 0,
+  sosTriggered: false,
+};
+
+/* ═══════════════════════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════════════════════ */
+function toast(msg, type='info', dur=3500){
+  const icons={info:'ℹ️',success:'✅',error:'🚨',warn:'⚠️'};
+  const t=document.createElement('div');
+  t.className=`toast toast-${type}`;
+  t.innerHTML=`<span>${icons[type]}</span><span>${msg}</span>`;
+  document.getElementById('toast-container').appendChild(t);
+  setTimeout(()=>{t.style.animation='slide-out .2s ease forwards';setTimeout(()=>t.remove(),200)},dur);
+}
+
+function showModal(html){
+  const c=document.getElementById('modal-container');
+  c.innerHTML=`<div class="modal-overlay" onclick="if(event.target===this)closeModal()">${html}</div>`;
+}
+function closeModal(){document.getElementById('modal-container').innerHTML='';}
+
+function stars(n, max=5){
+  return Array.from({length:max},(_,i)=>`<span style="color:${i<Math.round(n)?'var(--accent)':'var(--border-s)'};font-size:13px">★</span>`).join('');
+}
+
+function formatKES(n){return 'KES '+n.toLocaleString();}
+
+function pct(n,max){return Math.min(100,Math.round(n/max*100));}
+
+/* ═══════════════════════════════════════════════════════
+   PORTALS
+═══════════════════════════════════════════════════════ */
+const USERS = {
+  passenger:{name:'Alice Kamau', initials:'AK', wallet:2450},
+  driver:{name:'James Mwangi', initials:'JM', wallet:8730, earnings:38400},
+  admin:{name:'Admin', initials:'AD'},
+};
+
+function enterPortal(role){
+  STATE.role = role;
+  STATE.user = USERS[role];
+  STATE.currentNav = null;
+
+  document.getElementById('landing').style.display='none';
+  document.getElementById('app').style.display='flex';
+
+  const rb=document.getElementById('role-badge');
+  rb.textContent = role==='passenger'?'Passenger':role==='driver'?'Driver':'Admin';
+  rb.className='topbar-role '+(role==='passenger'?'role-pass':role==='driver'?'role-driver':'role-admin');
+  document.getElementById('topbar-name').textContent=STATE.user.name;
+  document.getElementById('topbar-avatar').textContent=STATE.user.initials;
+  document.getElementById('topbar-avatar').style.background=role==='passenger'?'#f5c84220':role==='driver'?'#2dd4bf20':'#a78bfa20';
+  document.getElementById('topbar-avatar').style.color=role==='passenger'?'var(--accent)':role==='driver'?'var(--teal)':'var(--purple)';
+
+  renderNav(role);
+  // default page
+  const defaults={passenger:'book',driver:'dashboard',admin:'overview'};
+  navTo(defaults[role]);
+}
+
+function goLanding(){
+  STATE.role=null;STATE.rideState='idle';STATE.activeRide=null;STATE.driverOnline=false;
+  document.getElementById('landing').style.display='flex';
+  document.getElementById('app').style.display='none';
+}
+
+/* ═══════════════════════════════════════════════════════
+   NAV
+═══════════════════════════════════════════════════════ */
+const NAV_CFG = {
+  passenger:[
+    {id:'book',icon:'🗺️',label:'Book a Ride'},
+    {id:'trips',icon:'📋',label:'My Trips'},
+    {id:'wallet',icon:'💳',label:'Wallet'},
+    {id:'safety',icon:'🛡️',label:'Safety'},
+    {id:'profile',icon:'👤',label:'Profile'},
+  ],
+  driver:[
+    {id:'dashboard',icon:'⚡',label:'Dashboard'},
+    {id:'drivermap',icon:'🗺️',label:'Live Map'},
+    {id:'earnings',icon:'💰',label:'Earnings'},
+    {id:'drivertrips',icon:'📋',label:'Trip History'},
+    {id:'driverprofile',icon:'👤',label:'Profile'},
+  ],
+  admin:[
+    {id:'overview',icon:'📊',label:'Overview'},
+    {id:'livemap',icon:'🗺️',label:'Live Map'},
+    {id:'manageDrivers',icon:'🚗',label:'Drivers'},
+    {id:'pricing',icon:'💲',label:'Pricing'},
+    {id:'disputes',icon:'⚖️',label:'Disputes',badge:1},
+    {id:'reports',icon:'📈',label:'Reports'},
+    {id:'notifications',icon:'📣',label:'Broadcast'},
+  ],
+};
+
+function renderNav(role){
+  const items=NAV_CFG[role];
+  const activeClass=role==='driver'?'teal-nav':role==='admin'?'purple-nav':'';
+  document.getElementById('sidebar').innerHTML=items.map(n=>`
+    <div class="nav-item ${activeClass}" id="nav-${n.id}" onclick="navTo('${n.id}')">
+      <span class="nav-icon">${n.icon}</span>
+      <span>${n.label}</span>
+      ${n.badge?`<span class="nav-badge">${n.badge}</span>`:''}
+    </div>
+  `).join('');
+}
+
+function navTo(id){
+  STATE.currentNav=id;
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  const el=document.getElementById('nav-'+id);
+  if(el)el.classList.add('active');
+
+  const renders = {
+    // Passenger
+    book:renderBook, trips:renderTrips, wallet:renderWallet, safety:renderSafety, profile:renderProfile,
+    // Driver
+    dashboard:renderDriverDash, drivermap:renderDriverMap, earnings:renderEarnings, drivertrips:renderDriverTrips, driverprofile:renderDriverProfile,
+    // Admin
+    overview:renderAdminOverview, livemap:renderLiveMap, manageDrivers:renderManageDrivers, pricing:renderPricing, disputes:renderDisputes, reports:renderReports, notifications:renderNotifications,
+  };
+  if(renders[id]) renders[id]();
+}
+
+function setPage(html){
+  document.getElementById('page-area').innerHTML=`<div class="fade-in">${html}</div>`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   PASSENGER — BOOK
+═══════════════════════════════════════════════════════ */
+function renderBook(){
+  if(STATE.rideState==='in-ride') return renderInRide();
+  if(STATE.rideState==='rating') return renderRating();
+
+  setPage(`
+    <div class="section-head">Book a Ride</div>
+    <div class="section-sub">Where are you going today?</div>
+    <div class="grid-2" style="gap:20px">
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="form-group">
+            <label class="label">📍 Pickup location</label>
+            <input class="input" id="pickup" value="Ongata Rongai, Kajiado" placeholder="Enter pickup location">
+          </div>
+          <div class="form-group">
+            <label class="label">🏁 Destination</label>
+            <input class="input" id="destination" placeholder="Where to?" id="dest-input">
+          </div>
+          <div class="form-group">
+            <label class="label">🚗 Vehicle category</label>
+            <select class="input" id="veh-cat" onchange="updateFareEstimate()">
+              <option value="Standard">Standard — Sedan/Hatchback</option>
+              <option value="Premium">Premium — Toyota Crown / Prado</option>
+              <option value="Moto">Moto — Boda boda</option>
+              <option value="Minivan">Minivan — 7 seater</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="label">📅 Schedule (optional)</label>
+            <input class="input" type="datetime-local" id="schedule-time">
+          </div>
+
+          <div class="card-sm" style="background:var(--surface);margin-bottom:16px" id="fare-estimate">
+            <div class="flex justify-between items-center">
+              <span class="muted text-sm">Estimated fare</span>
+              <span class="font-700 text-lg accent" id="fare-amt">KES 280 – 340</span>
+            </div>
+            <div class="flex justify-between items-center mt-2">
+              <span class="muted text-xs">Distance ~8.4 km · ~22 min</span>
+              <span id="surge-tag" class="badge badge-yellow hidden">⚡ Surge ×1.2</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="label">💳 Payment method</label>
+            <select class="input" id="pay-method">
+              <option>Wallet (KES ${(STATE.user.wallet||2450).toLocaleString()})</option>
+              <option>M-Pesa</option>
+              <option>Card</option>
+            </select>
+          </div>
+
+          <button class="btn btn-primary w-full btn-lg" onclick="requestRide()">🚀 Request Ride</button>
+        </div>
+      </div>
+      <div>
+        ${buildMap(240,'start')}
+        <div class="card-sm mt-3">
+          <div class="text-xs muted mb-2 font-600" style="letter-spacing:.06em;text-transform:uppercase">Available nearby</div>
+          ${STATE.drivers.filter(d=>d.status==='online').slice(0,3).map(d=>`
+            <div class="flex items-center gap-3" style="padding:8px 0;border-bottom:0.5px solid var(--border)">
+              <div class="driver-avatar" style="width:36px;height:36px;font-size:14px;background:#2dd4bf20;color:var(--teal)">${d.name.split(' ').map(x=>x[0]).join('')}</div>
+              <div style="flex:1">
+                <div class="text-sm font-600">${d.name}</div>
+                <div class="text-xs muted">${d.vehicle} · ${d.category}</div>
+              </div>
+              <div style="text-align:right">
+                <div class="text-xs">${stars(d.rating)} ${d.rating}</div>
+                <div class="text-xs muted">${d.trips} trips</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `);
+  if(STATE.adminPricing.surgActive){
+    document.getElementById('surge-tag').classList.remove('hidden');
+  }
+}
+
+function buildMap(h, mode){
+  const roads = `
+    <div class="map-road-h" style="top:${h*0.3}px"></div>
+    <div class="map-road-h" style="top:${h*0.6}px"></div>
+    <div class="map-road-v" style="left:35%"></div>
+    <div class="map-road-v" style="left:65%"></div>
+  `;
+  const route = mode==='active'?`<div class="map-route" style="top:${h*0.35}px;left:25%;width:45%;transform:rotate(-8deg)"></div>`:'';
+  const pins = mode==='active'?`
+    <div class="map-pin" style="background:var(--accent);top:${h*0.4}px;left:28%"></div>
+    <div class="map-pin-pulse" style="background:var(--accent)22;top:${h*0.4}px;left:28%"></div>
+    <div class="map-pin" style="background:var(--teal);top:${h*0.25}px;left:62%"></div>
+    <div class="map-label" style="top:${h*0.12}px;left:50%">CBD</div>
+  `:mode==='start'?`
+    <div class="map-pin" style="background:var(--accent);top:${h*0.5}px;left:45%"></div>
+    <div class="map-pin-pulse" style="background:var(--accent)22;top:${h*0.5}px;left:45%"></div>
+    ${STATE.drivers.filter(d=>d.status==='online').slice(0,3).map(d=>`<div class="map-pin" style="background:var(--teal);top:${d.lat}%;left:${d.lng}%;width:14px;height:14px"></div>`).join('')}
+  `:``;
+  return `<div class="map-box" style="height:${h}px"><div class="map-grid"></div>${roads}${route}${pins}</div>`;
+}
+
+function updateFareEstimate(){
+  const cat=document.getElementById('veh-cat').value;
+  const base={Standard:'280 – 340',Premium:'680 – 820',Moto:'120 – 160',Minivan:'480 – 580'};
+  document.getElementById('fare-amt').textContent='KES '+base[cat];
+}
+
+function requestRide(){
+  const dest=document.getElementById('destination')?.value||'Nairobi CBD';
+  if(!dest){toast('Please enter a destination','warn');return;}
+  const cat=document.getElementById('veh-cat')?.value||'Standard';
+  STATE.rideState='searching';
+  STATE.activeRide={from:'Ongata Rongai',to:dest,category:cat,fare:cat==='Standard'?310:cat==='Premium'?750:cat==='Moto'?140:530};
+  renderSearching();
+}
+
+function renderSearching(){
+  setPage(`
+    <div style="max-width:480px;margin:0 auto;text-align:center;padding-top:40px">
+      <div style="font-size:52px;margin-bottom:16px">🔍</div>
+      <div class="section-head">Finding your driver…</div>
+      <div class="muted mt-2">Matching you with the nearest available driver</div>
+      <div class="progress-track mt-4 mb-4"><div class="progress-fill" id="search-bar" style="width:0;background:linear-gradient(90deg,var(--accent),var(--teal))"></div></div>
+      <div class="text-sm muted" id="search-status">Searching nearby drivers…</div>
+      <button class="btn btn-ghost mt-6" onclick="cancelRide()">Cancel</button>
+    </div>
+  `);
+  let w=0;
+  const msgs=['Searching nearby drivers…','Driver found! Confirming…','Confirming your ride…'];
+  const iv=setInterval(()=>{
+    w+=2;
+    const bar=document.getElementById('search-bar');
+    const st=document.getElementById('search-status');
+    if(bar)bar.style.width=w+'%';
+    if(st)st.textContent=msgs[Math.floor(w/34)]||msgs[2];
+    if(w>=100){clearInterval(iv);matchRide();}
+  },40);
+}
+
+function matchRide(){
+  STATE.rideState='matched';
+  const driver=STATE.drivers.find(d=>d.status==='online'&&d.category===STATE.activeRide.category)||STATE.drivers[0];
+  STATE.activeRide.driver=driver;
+  const surge=STATE.adminPricing.surgActive?STATE.adminPricing.surge:1;
+  STATE.activeRide.finalFare=Math.round(STATE.activeRide.fare*surge);
+
+  setPage(`
+    <div style="max-width:520px;margin:0 auto">
+      <div class="section-head">Driver matched! ✅</div>
+      <div class="muted mb-4">Your driver is on the way</div>
+
+      <div class="driver-card">
+        <div class="driver-avatar" style="background:#2dd4bf20;color:var(--teal)">${driver.name.split(' ').map(x=>x[0]).join('')}</div>
+        <div style="flex:1">
+          <div class="font-700">${driver.name}</div>
+          <div class="star-row">${stars(driver.rating)} <span class="text-xs muted ml-1">${driver.rating} · ${driver.trips} trips</span></div>
+          <div class="text-xs muted mt-1">${driver.vehicle} · <strong>${driver.plate}</strong></div>
+        </div>
+        <div style="text-align:right">
+          <div class="badge badge-green">● Online</div>
+          <div class="text-sm font-700 mt-1 accent">${formatKES(STATE.activeRide.finalFare)}</div>
+        </div>
+      </div>
+
+      <div class="card-sm mb-3" style="background:#2dd4bf10;border-color:#2dd4bf30">
+        <div class="flex items-center gap-3">
+          <span style="font-size:24px">🛡️</span>
+          <div>
+            <div class="font-600 text-sm">Verify before boarding</div>
+            <div class="text-xs muted">Check driver photo, name, and plate: <strong>${driver.plate}</strong></div>
+          </div>
+          <button class="btn btn-sm btn-green" onclick="confirmMatch()">✓ Confirmed</button>
+        </div>
+      </div>
+
+      ${buildMap(200,'active')}
+
+      <div class="grid-2 mt-3 gap-3">
+        <div class="card-sm">
+          <div class="text-xs muted">From</div>
+          <div class="font-600 text-sm">${STATE.activeRide.from}</div>
+        </div>
+        <div class="card-sm">
+          <div class="text-xs muted">To</div>
+          <div class="font-600 text-sm">${STATE.activeRide.to}</div>
+        </div>
+      </div>
+
+      <div class="flex gap-3 mt-4">
+        <button class="btn btn-primary" style="flex:1" onclick="startRide()">🚗 Start Ride</button>
+        <button class="btn btn-ghost" onclick="openChat()">💬 Message</button>
+        <button class="btn btn-red" onclick="cancelRide()">Cancel</button>
+      </div>
+    </div>
+  `);
+  toast('Driver matched: '+driver.name,'success');
+}
+
+function confirmMatch(){toast('Vehicle confirmed — safe travels!','success');}
+
+function startRide(){
+  STATE.rideState='in-ride';
+  renderInRide();
+}
+
+function renderInRide(){
+  const driver=STATE.activeRide?.driver||STATE.drivers[0];
+  setPage(`
+    <div class="section-head">🚗 Ride in Progress</div>
+    <div class="muted mb-4">You are on your way to ${STATE.activeRide?.to||'CBD'}</div>
+
+    ${buildMap(280,'active')}
+
+    <div class="grid-2 mt-4 gap-3">
+      <div class="card">
+        <div class="stat-label">Driver</div>
+        <div class="font-700">${driver.name}</div>
+        <div class="text-xs muted">${driver.vehicle} · ${driver.plate}</div>
+        <div class="progress-track mt-2"><div class="progress-fill" id="ride-progress" style="width:35%;background:var(--teal)"></div></div>
+        <div class="text-xs muted mt-1">~14 min remaining</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Fare</div>
+        <div class="stat-val accent">${formatKES(STATE.activeRide?.finalFare||310)}</div>
+        <div class="text-xs muted mt-1">Auto-charged on arrival</div>
+        <div class="mt-2"><span class="badge badge-green">✓ Escrow held</span></div>
+      </div>
+    </div>
+
+    <div class="flex gap-3 mt-4 items-center">
+      <button class="btn btn-ghost" onclick="openChat()">💬 Chat</button>
+      <button class="btn btn-ghost" onclick="shareTripLink()">🔗 Share trip</button>
+      <div style="margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:4px">
+        <button class="sos-btn" onclick="triggerSOS()">SOS<span style="font-size:9px;font-weight:400">HOLD</span></button>
+        <span class="text-xs muted">Emergency</span>
+      </div>
+    </div>
+
+    <button class="btn btn-primary w-full mt-4 btn-lg" onclick="endRide()">✅ Confirm Arrival</button>
+  `);
+
+  // simulate progress
+  let p=35;
+  const iv=setInterval(()=>{
+    p=Math.min(95,p+1);
+    const el=document.getElementById('ride-progress');
+    if(el)el.style.width=p+'%';
+    else clearInterval(iv);
+  },600);
+}
+
+function endRide(){
+  STATE.rideState='rating';
+  const fare=STATE.activeRide?.finalFare||310;
+  STATE.user.wallet=(STATE.user.wallet||2450)-fare;
+  renderRating();
+  toast('Arrived! Payment of '+formatKES(fare)+' deducted.','success');
+}
+
+function renderRating(){
+  setPage(`
+    <div style="max-width:440px;margin:0 auto;text-align:center">
+      <div style="font-size:52px;margin-bottom:16px">🎉</div>
+      <div class="section-head">You've arrived!</div>
+      <div class="muted mt-2 mb-4">Rate your experience with ${STATE.activeRide?.driver?.name||'your driver'}</div>
+
+      <div class="card mb-4">
+        <div class="flex justify-between mb-3">
+          <span class="muted text-sm">Fare paid</span><span class="font-700 accent">${formatKES(STATE.activeRide?.finalFare||310)}</span>
+        </div>
+        <div class="flex justify-between mb-3">
+          <span class="muted text-sm">Distance</span><span class="font-600">8.4 km</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="muted text-sm">Duration</span><span class="font-600">22 min</span>
+        </div>
+      </div>
+
+      <div class="rating-stars justify-center mb-4">
+        ${[1,2,3,4,5].map(n=>`<span class="rating-star" onclick="setRating(${n})" id="star-${n}">★</span>`).join('')}
+      </div>
+
+      <textarea class="input mb-4" rows="3" placeholder="Leave a comment (optional)" style="resize:none"></textarea>
+
+      <button class="btn btn-primary w-full btn-lg" onclick="submitRating()">Submit Rating</button>
+    </div>
+  `);
+}
+
+function setRating(n){
+  STATE.selectedRating=n;
+  for(let i=1;i<=5;i++){
+    const s=document.getElementById('star-'+i);
+    if(s)s.classList.toggle('filled',i<=n);
+  }
+}
+
+function submitRating(){
+  STATE.rideState='idle';
+  STATE.activeRide=null;
+  STATE.selectedRating=0;
+  toast('Thanks for your rating!','success');
+  renderBook();
+}
+
+function cancelRide(){
+  STATE.rideState='idle';
+  STATE.activeRide=null;
+  toast('Ride cancelled','info');
+  renderBook();
+}
+
+function openChat(){
+  showModal(`
+    <div class="modal" style="max-width:400px">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <h2>💬 Message Driver</h2>
+      <p class="muted text-sm mb-3">${STATE.activeRide?.driver?.name||'Driver'} · Calls are masked for privacy</p>
+      <div style="height:220px;overflow-y:auto;margin-bottom:12px;padding:4px" id="chat-area">
+        ${STATE.chatMsgs.map(m=>`
+          <div class="chat-msg ${m.from==='passenger'?'sent':''}">
+            <div class="chat-bubble ${m.from==='passenger'?'sent':''}">${m.text}</div>
+            <div class="chat-time">${m.time}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="flex gap-2">
+        <input class="input" id="chat-input" placeholder="Type a message…" style="flex:1">
+        <button class="btn btn-primary" onclick="sendChat()">Send</button>
+      </div>
+    </div>
+  `);
+}
+
+function sendChat(){
+  const inp=document.getElementById('chat-input');
+  const val=inp?.value?.trim();
+  if(!val)return;
+  STATE.chatMsgs.push({from:'passenger',text:val,time:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})});
+  inp.value='';
+  const area=document.getElementById('chat-area');
+  area.innerHTML+=`<div class="chat-msg sent"><div class="chat-bubble sent">${val}</div><div class="chat-time">just now</div></div>`;
+  area.scrollTop=area.scrollHeight;
+}
+
+function shareTripLink(){toast('Trip link copied! Share with a trusted contact.','success');}
+
+function triggerSOS(){
+  if(STATE.sosTriggered)return;
+  STATE.sosTriggered=true;
+  showModal(`
+    <div class="modal" style="border-color:#ef444460">
+      <h2 style="color:var(--red)">🚨 SOS ACTIVATED</h2>
+      <p class="muted text-sm mt-2 mb-4">Your GPS location is being shared with emergency services and your safety contact. A recording has started silently.</p>
+      <div class="card-sm" style="background:#ef444410;border-color:#ef444430;margin-bottom:16px">
+        <div class="text-sm font-600 red">GPS coordinates transmitted</div>
+        <div class="text-xs muted mt-1">-1.3963° S, 36.7559° E · Ongata Rongai</div>
+      </div>
+      <div class="flex gap-3">
+        <button class="btn btn-red" style="flex:1" onclick="closeModal();toast('Authorities alerted. Stay calm.','error',6000);STATE.sosTriggered=false">Confirm Emergency</button>
+        <button class="btn btn-ghost" onclick="closeModal();STATE.sosTriggered=false;toast('SOS cancelled','info')">False Alarm</button>
+      </div>
+    </div>
+  `);
+}
+
+/* ═══════════════════════════════════════════════════════
+   PASSENGER — TRIPS
+═══════════════════════════════════════════════════════ */
+function renderTrips(){
+  const trips=[
+    {id:'R002',from:'Karen',to:'JKIA Airport',fare:850,date:'May 4',driver:'Grace Njoki',rating:5},
+    {id:'R001',from:'Ongata Rongai',to:'CBD',fare:310,date:'May 3',driver:'James Mwangi',rating:4},
+    {id:'R005',from:'Westlands',to:'Gigiri',fare:420,date:'Apr 30',driver:'Peter Kamau',rating:5},
+  ];
+  setPage(`
+    <div class="section-head">My Trips</div>
+    <div class="section-sub">Your ride history</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      ${trips.map(t=>`
+        <div class="card flex justify-between items-center" style="gap:16px;flex-wrap:wrap">
+          <div>
+            <div class="font-600">${t.from} → ${t.to}</div>
+            <div class="text-sm muted">${t.date} · ${t.driver}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:16px">
+            <div>${stars(t.rating)}</div>
+            <div class="font-700 accent">${formatKES(t.fare)}</div>
+            <span class="badge badge-green">Completed</span>
+            <button class="btn btn-ghost btn-sm" onclick="toast('Receipt emailed to your inbox','info')">Receipt</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `);
+}
+
+/* ═══════════════════════════════════════════════════════
+   PASSENGER — WALLET
+═══════════════════════════════════════════════════════ */
+function renderWallet(){
+  const bal=STATE.user.wallet||2450;
+  setPage(`
+    <div class="section-head">Wallet</div>
+    <div class="section-sub">Manage your balance and payment methods</div>
+    <div class="grid-2 mb-4">
+      <div class="card" style="background:linear-gradient(135deg,#f5c84215,#ff6b3510);border-color:var(--accent)40">
+        <div class="stat-label">Wallet balance</div>
+        <div class="stat-val accent">${formatKES(bal)}</div>
+        <div class="text-xs muted mt-2">Available for rides</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Top up wallet</div>
+        <div class="grid-2 mb-3" style="gap:8px">
+          ${[500,1000,2000,5000].map(a=>`<button class="btn btn-ghost btn-sm" onclick="topUp(${a})">+KES ${a.toLocaleString()}</button>`).join('')}
+        </div>
+        <div class="flex gap-2">
+          <input class="input" id="custom-top" type="number" placeholder="Custom amount" style="flex:1">
+          <button class="btn btn-primary" onclick="topUp(parseInt(document.getElementById('custom-top').value)||0)">Add</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="font-600 mb-3">Payment Methods</div>
+      ${[
+        {icon:'📱',name:'M-Pesa',num:'0722 *** 456',def:true},
+        {icon:'💳',name:'Visa',num:'**** **** **** 3421',def:false},
+      ].map(m=>`
+        <div class="flex items-center gap-3" style="padding:10px 0;border-bottom:0.5px solid var(--border)">
+          <span style="font-size:22px">${m.icon}</span>
+          <div style="flex:1"><div class="font-600 text-sm">${m.name}</div><div class="text-xs muted">${m.num}</div></div>
+          ${m.def?'<span class="badge badge-green">Default</span>':'<button class="btn btn-ghost btn-sm" onclick="toast(\'Set as default\',\'info\')">Set default</button>'}
+        </div>
+      `).join('')}
+      <button class="btn btn-ghost btn-sm mt-3" onclick="toast('Add payment method flow coming soon','info')">+ Add payment method</button>
+    </div>
+  `);
+}
+
+function topUp(amt){
+  if(!amt||amt<1){toast('Enter a valid amount','warn');return;}
+  STATE.user.wallet=(STATE.user.wallet||0)+amt;
+  toast(`KES ${amt.toLocaleString()} added to wallet via M-Pesa`,'success');
+  renderWallet();
+}
+
+/* ═══════════════════════════════════════════════════════
+   PASSENGER — SAFETY
+═══════════════════════════════════════════════════════ */
+function renderSafety(){
+  setPage(`
+    <div class="section-head">Safety Centre</div>
+    <div class="section-sub">Your protection features</div>
+    <div class="grid-2 gap-4">
+      <div>
+        <div class="card mb-4" style="border-color:#ef444430">
+          <div class="flex items-center gap-3 mb-3">
+            <span style="font-size:28px">🚨</span>
+            <div><div class="font-700">Emergency SOS</div><div class="text-xs muted">Silently alerts authorities with your GPS</div></div>
+          </div>
+          <div style="text-align:center;padding:12px 0">
+            <button class="sos-btn" style="margin:0 auto" onclick="triggerSOS()">SOS<span style="font-size:9px;font-weight:400">HOLD</span></button>
+          </div>
+        </div>
+        <div class="card mb-4">
+          <div class="font-700 mb-3">🔗 Trusted Contacts</div>
+          <div class="form-group">
+            <label class="label">Contact name</label>
+            <input class="input" value="Sarah Kamau" id="tc-name">
+          </div>
+          <div class="form-group">
+            <label class="label">Phone number</label>
+            <input class="input" value="+254 722 001 002" id="tc-phone">
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="toast('Trusted contact saved','success')">Save Contact</button>
+        </div>
+      </div>
+      <div>
+        <div class="card mb-4">
+          <div class="font-700 mb-3">🛡️ Safety Features</div>
+          ${[
+            {label:'Route deviation alerts',desc:'Alert if driver deviates 500m+ from route',on:true},
+            {label:'Speed monitoring',desc:'Warn if speed exceeds 120 km/h',on:true},
+            {label:'Check-in prompts',desc:'Are you safe? prompt every 20 min',on:true},
+            {label:'Silent SOS',desc:'5-tap trigger with no screen change',on:true},
+            {label:'Trip audio recording',desc:'Record trip audio on SOS trigger',on:false},
+          ].map((f,i)=>`
+            <div class="flex items-center justify-between" style="padding:10px 0;border-bottom:0.5px solid var(--border)">
+              <div><div class="text-sm font-600">${f.label}</div><div class="text-xs muted">${f.desc}</div></div>
+              <label class="toggle"><input type="checkbox" ${f.on?'checked':''} onchange="toast(this.checked?'Feature enabled':'Feature disabled','info')"><div class="toggle-track"></div></label>
+            </div>
+          `).join('')}
+        </div>
+        <div class="card" style="background:#2dd4bf10;border-color:#2dd4bf30">
+          <div class="font-700 teal mb-2">📍 Current GPS</div>
+          <div class="text-sm muted">-1.3963° S, 36.7559° E</div>
+          <div class="text-xs muted mt-1">Ongata Rongai, Kajiado County</div>
+          <div class="badge badge-green mt-2">● GPS Active</div>
+        </div>
+      </div>
+    </div>
+  `);
+}
+
+/* ═══════════════════════════════════════════════════════
+   PASSENGER — PROFILE
+═══════════════════════════════════════════════════════ */
+function renderProfile(){
+  setPage(`
+    <div class="section-head">My Profile</div>
+    <div class="section-sub">Manage your account</div>
+    <div class="grid-2 gap-4">
+      <div class="card">
+        <div class="flex items-center gap-4 mb-4">
+          <div class="avatar" style="width:60px;height:60px;font-size:22px;background:#f5c84220;color:var(--accent)">AK</div>
+          <div>
+            <div class="font-700 text-lg">Alice Kamau</div>
+            <div class="text-sm muted">alice.kamau@gmail.com</div>
+            <div class="badge badge-green mt-1">✓ Verified</div>
+          </div>
+        </div>
+        <div class="form-group"><label class="label">Full name</label><input class="input" value="Alice Kamau"></div>
+        <div class="form-group"><label class="label">Phone</label><input class="input" value="+254 722 456 789"></div>
+        <div class="form-group"><label class="label">Email</label><input class="input" value="alice.kamau@gmail.com"></div>
+        <button class="btn btn-primary" onclick="toast('Profile updated','success')">Save Changes</button>
+      </div>
+      <div>
+        <div class="card mb-4">
+          <div class="stat-label">Total rides</div>
+          <div class="stat-val">47</div>
+          <div class="stat-delta"><span class="up">↑ 12</span> this month</div>
+        </div>
+        <div class="card">
+          <div class="font-700 mb-3">Account Security</div>
+          ${[{label:'Two-factor authentication',on:true},{label:'Biometric login',on:false},{label:'Login alerts',on:true}].map(f=>`
+            <div class="flex items-center justify-between" style="padding:8px 0;border-bottom:0.5px solid var(--border)">
+              <span class="text-sm">${f.label}</span>
+              <label class="toggle"><input type="checkbox" ${f.on?'checked':''} onchange="toast('Setting updated','info')"><div class="toggle-track"></div></label>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `);
+}
+
+/* ═══════════════════════════════════════════════════════
+   DRIVER — DASHBOARD
+═══════════════════════════════════════════════════════ */
+function renderDriverDash(){
+  const online=STATE.driverOnline;
+  setPage(`
+    <div class="section-head">Driver Dashboard</div>
+    <div class="section-sub">Welcome back, James</div>
+
+    <div class="card mb-4" style="background:${online?'#22c55e12':'#ffffff08'};border-color:${online?'#22c55e40':'var(--border)'}">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="status-dot ${online?'online':'offline'}"></div>
+          <div>
+            <div class="font-700">${online?'You are ONLINE':'You are OFFLINE'}</div>
+            <div class="text-xs muted">${online?'Ready to accept rides':'Toggle to start accepting rides'}</div>
+          </div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" ${online?'checked':''} onchange="toggleDriverStatus(this.checked)">
+          <div class="toggle-track"></div>
+        </label>
+      </div>
+      ${online?`
+        <div class="progress-track mt-3">
+          <div class="progress-fill" style="width:${pct(STATE.driverFatigueHours,12)}%;background:${STATE.driverFatigueHours>10?'var(--red)':'var(--teal)'}"></div>
+        </div>
+        <div class="flex justify-between mt-1">
+          <span class="text-xs muted">Fatigue: ${STATE.driverFatigueHours}h / 12h max</span>
+          ${STATE.driverFatigueHours>=10?'<span class="badge badge-red">⚠ Nearing limit</span>':'<span class="badge badge-green">✓ Safe</span>'}
+        </div>
+      `:''}
+    </div>
+
+    <div class="grid-4 mb-4">
+      <div class="stat-card"><div class="stat-label">Today's earnings</div><div class="stat-val accent">KES 2,840</div><div class="stat-delta"><span class="up">↑ 6 rides</span></div></div>
+      <div class="stat-card"><div class="stat-label">This week</div><div class="stat-val">KES 14,200</div><div class="stat-delta"><span class="up">↑ 42 rides</span></div></div>
+      <div class="stat-card"><div class="stat-label">Rating</div><div class="stat-val">4.8 ⭐</div><div class="stat-delta">From 1,420 trips</div></div>
+      <div class="stat-card"><div class="stat-label">Acceptance rate</div><div class="stat-val">94%</div><div class="stat-delta"><span class="up">↑ Above average</span></div></div>
+    </div>
+
+    ${online?`
+      <div class="card" style="border-color:var(--accent)40;background:#f5c84208">
+        <div class="flex items-center justify-between mb-3">
+          <div class="font-700">🔔 Incoming Ride Request</div>
+          <span class="badge badge-yellow">● New</span>
+        </div>
+        <div class="flex gap-4">
+          <div><div class="text-xs muted">Passenger</div><div class="font-600">Alice Kamau</div></div>
+          <div><div class="text-xs muted">From</div><div class="font-600">Ongata Rongai</div></div>
+          <div><div class="text-xs muted">To</div><div class="font-600">Nairobi CBD</div></div>
+          <div><div class="text-xs muted">Est. Fare</div><div class="font-700 accent">KES 310</div></div>
+        </div>
+        <div class="flex gap-3 mt-3">
+          <button class="btn btn-teal" style="flex:1" onclick="acceptRide()">✓ Accept</button>
+          <button class="btn btn-red" onclick="toast('Ride declined','info')">✕ Decline</button>
+        </div>
+      </div>
+    `:'<div class="card" style="text-align:center;padding:40px"><div style="font-size:40px;margin-bottom:12px">💤</div><div class="font-600 muted">Toggle online to start receiving rides</div></div>'}
+  `);
+}
+
+function toggleDriverStatus(on){
+  STATE.driverOnline=on;
+  if(on){toast('You are now online. Ready for rides!','success');}
+  else{toast('You are offline. Rest well!','info');}
+  renderDriverDash();
+}
+
+function acceptRide(){
+  toast('Ride accepted! Navigate to passenger.','success');
+  STATE.driverOnline=true;
+  setTimeout(()=>renderDriverDash(),300);
+}
+
+/* ═══════════════════════════════════════════════════════
+   DRIVER — MAP
+═══════════════════════════════════════════════════════ */
+function renderDriverMap(){
+  setPage(`
+    <div class="section-head">Live Map</div>
+    <div class="section-sub">Your current location and route</div>
+    ${buildMap(360,'active')}
+    <div class="grid-2 mt-4 gap-3">
+      <div class="card-sm">
+        <div class="text-xs muted">Current location</div>
+        <div class="font-600">Ongata Rongai, Kajiado</div>
+        <div class="text-xs muted">-1.3963° S, 36.7559° E</div>
+      </div>
+      <div class="card-sm">
+        <div class="text-xs muted">Heading to</div>
+        <div class="font-600">Nairobi CBD</div>
+        <div class="text-xs muted">ETA ~22 min · 8.4 km</div>
+      </div>
+    </div>
+    <div class="card mt-3 flex items-center gap-3">
+      <div class="form-group mb-0" style="flex:1">
+        <label class="label">Update destination</label>
+        <input class="input" placeholder="Enter new destination" id="driver-dest">
+      </div>
+      <button class="btn btn-teal" style="margin-top:20px" onclick="toast('Route updated','success')">Update</button>
+    </div>
+  `);
+}
+
+/* ═══════════════════════════════════════════════════════
+   DRIVER — EARNINGS
+═══════════════════════════════════════════════════════ */
+function renderEarnings(){
+  setPage(`
+    <div class="section-head">Earnings</div>
+    <div class="section-sub">Your income and payouts</div>
+    <div class="grid-2 mb-4">
+      <div class="card" style="background:linear-gradient(135deg,#2dd4bf15,transparent);border-color:#2dd4bf40">
+        <div class="stat-label">Wallet balance</div>
+        <div class="stat-val teal">${formatKES(STATE.user.earnings||38400)}</div>
+        <div class="text-xs muted mt-2">Available for withdrawal</div>
+        <button class="btn btn-teal btn-sm mt-3" onclick="withdrawEarnings()">Withdraw to M-Pesa</button>
+      </div>
+      <div class="card">
+        <div class="stat-label">This month</div>
+        <div class="stat-val">${formatKES(38400)}</div>
+        <div class="stat-delta"><span class="up">↑ 18%</span> vs last month</div>
+        <div class="divider"></div>
+        <div class="flex justify-between text-sm">
+          <span class="muted">Platform fee (15%)</span><span class="red">-KES 5,760</span>
+        </div>
+        <div class="flex justify-between text-sm mt-1">
+          <span class="muted">Net earnings</span><span class="green font-600">KES 32,640</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="font-600 mb-3">Recent Payouts</div>
+      <table class="table">
+        <thead><tr><th>Date</th><th>Rides</th><th>Gross</th><th>Fee</th><th>Net</th><th>Status</th></tr></thead>
+        <tbody>
+          ${[
+            {date:'May 5',rides:6,gross:2840,fee:426,net:2414,paid:false},
+            {date:'May 4',rides:8,gross:3960,fee:594,net:3366,paid:true},
+            {date:'May 3',rides:7,gross:3100,fee:465,net:2635,paid:true},
+          ].map(r=>`
+            <tr>
+              <td>${r.date}</td>
+              <td>${r.rides}</td>
+              <td>${formatKES(r.gross)}</td>
+              <td class="red">-${formatKES(r.fee)}</td>
+              <td class="green font-600">${formatKES(r.net)}</td>
+              <td><span class="badge ${r.paid?'badge-green':'badge-yellow'}">${r.paid?'Paid':'Pending'}</span></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `);
+}
+
+function withdrawEarnings(){
+  showModal(`
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <h2>Withdraw Earnings</h2>
+      <p class="muted text-sm mt-1 mb-4">Transfer to your M-Pesa or bank account</p>
+      <div class="form-group"><label class="label">Amount (KES)</label><input class="input" type="number" value="10000" id="withdraw-amt"></div>
+      <div class="form-group"><label class="label">Send to</label>
+        <select class="input">
+          <option>M-Pesa — 0722 *** 456</option>
+          <option>Equity Bank — *** 7821</option>
+        </select>
+      </div>
+      <button class="btn btn-teal w-full" onclick="confirmWithdraw()">Confirm Withdrawal</button>
+    </div>
+  `);
+}
+
+function confirmWithdraw(){
+  const amt=parseInt(document.getElementById('withdraw-amt')?.value)||0;
+  closeModal();
+  toast(`KES ${amt.toLocaleString()} sent to M-Pesa successfully`,'success');
+}
+
+/* ═══════════════════════════════════════════════════════
+   DRIVER — TRIPS & PROFILE
+═══════════════════════════════════════════════════════ */
+function renderDriverTrips(){
+  setPage(`
+    <div class="section-head">Trip History</div>
+    <div class="section-sub">All your completed and active rides</div>
+    <table class="table" style="background:var(--panel);border-radius:var(--r-lg);overflow:hidden">
+      <thead><tr><th>Trip ID</th><th>Passenger</th><th>Route</th><th>Fare</th><th>Date</th><th>Status</th></tr></thead>
+      <tbody>
+        ${STATE.rides.filter(r=>r.driver==='James Mwangi').map(r=>`
+          <tr>
+            <td class="muted">${r.id}</td>
+            <td class="font-600">${r.passenger}</td>
+            <td>${r.from} → ${r.to}</td>
+            <td class="accent font-600">${formatKES(r.fare)}</td>
+            <td class="muted">${r.date}</td>
+            <td><span class="badge ${r.status==='completed'?'badge-green':r.status==='in-progress'?'badge-blue':'badge-gray'}">${r.status}</span></td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `);
+}
+
+function renderDriverProfile(){
+  setPage(`
+    <div class="section-head">Driver Profile</div>
+    <div class="section-sub">Your details and vehicle info</div>
+    <div class="grid-2 gap-4">
+      <div class="card">
+        <div class="flex items-center gap-4 mb-4">
+          <div class="avatar" style="width:60px;height:60px;font-size:22px;background:#2dd4bf20;color:var(--teal);border:2px solid var(--teal)">JM</div>
+          <div>
+            <div class="font-700 text-lg">James Mwangi</div>
+            <div class="text-sm muted">james.mwangi@swift.co.ke</div>
+            <div class="badge badge-green mt-1">✓ KYC Verified</div>
+          </div>
+        </div>
+        <div class="form-group"><label class="label">Full name</label><input class="input" value="James Mwangi"></div>
+        <div class="form-group"><label class="label">Phone</label><input class="input" value="+254 722 123 456"></div>
+        <div class="form-group"><label class="label">Vehicle</label><input class="input" value="Toyota Fielder 2019"></div>
+        <div class="form-group"><label class="label">Number plate</label><input class="input" value="KCA 234B"></div>
+        <div class="form-group"><label class="label">Category</label>
+          <select class="input"><option selected>Standard</option><option>Premium</option><option>Moto</option></select>
+        </div>
+        <button class="btn btn-teal" onclick="toast('Profile updated','success')">Save</button>
+      </div>
+      <div>
+        <div class="card mb-4">
+          <div class="font-600 mb-3">Documents</div>
+          ${[
+            {name:'National ID',status:'verified'},
+            {name:"Driver's Licence",status:'verified'},
+            {name:'Vehicle Registration',status:'verified'},
+            {name:'Insurance Certificate',status:'expiring'},
+          ].map(d=>`
+            <div class="flex justify-between items-center" style="padding:8px 0;border-bottom:0.5px solid var(--border)">
+              <span class="text-sm">${d.name}</span>
+              <span class="badge ${d.status==='verified'?'badge-green':'badge-yellow'}">${d.status==='verified'?'✓ Verified':'⚠ Expiring'}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Overall rating</div>
+          <div class="stat-val">4.8 ⭐</div>
+          <div class="text-xs muted mt-1">Based on 1,420 trips</div>
+        </div>
+      </div>
+    </div>
+  `);
+}
+
+/* ═══════════════════════════════════════════════════════
+   ADMIN — OVERVIEW
+═══════════════════════════════════════════════════════ */
+function renderAdminOverview(){
+  setPage(`
+    <div class="section-head">Platform Overview</div>
+    <div class="section-sub">Today · May 5, 2025</div>
+    <div class="grid-4 mb-4">
+      <div class="stat-card"><div class="stat-label">Active rides</div><div class="stat-val accent">3</div><div class="stat-delta">Live now</div></div>
+      <div class="stat-card"><div class="stat-label">Online drivers</div><div class="stat-val teal">12</div><div class="stat-delta"><span class="up">↑ 4</span> vs yesterday</div></div>
+      <div class="stat-card"><div class="stat-label">Today's revenue</div><div class="stat-val">KES 84,200</div><div class="stat-delta"><span class="up">↑ 23%</span></div></div>
+      <div class="stat-card"><div class="stat-label">Platform fee</div><div class="stat-val green">KES 12,630</div><div class="stat-delta">15% of revenue</div></div>
+    </div>
+    <div class="grid-2 mb-4">
+      <div class="card">
+        <div class="font-600 mb-3">Recent Rides</div>
+        <table class="table">
+          <thead><tr><th>ID</th><th>Route</th><th>Fare</th><th>Status</th></tr></thead>
+          <tbody>
+            ${STATE.rides.slice(0,4).map(r=>`
+              <tr>
+                <td class="muted">${r.id}</td>
+                <td>${r.from}→${r.to}</td>
+                <td class="font-600">${formatKES(r.fare)}</td>
+                <td><span class="badge ${r.status==='completed'?'badge-green':r.status==='in-progress'?'badge-blue':'badge-gray'}">${r.status}</span></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="font-600 mb-3">Driver Status</div>
+        ${STATE.drivers.map(d=>`
+          <div class="flex items-center gap-3" style="padding:8px 0;border-bottom:0.5px solid var(--border)">
+            <div class="status-dot ${d.status}"></div>
+            <div style="flex:1"><div class="text-sm font-600">${d.name}</div><div class="text-xs muted">${d.category} · ${d.vehicle}</div></div>
+            <span class="badge ${d.status==='online'?'badge-green':d.status==='busy'?'badge-yellow':'badge-gray'}">${d.status}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="card" style="background:#ef444408;border-color:#ef444430">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span style="font-size:22px">⚠️</span>
+          <div><div class="font-600">Open Disputes</div><div class="text-xs muted">1 dispute awaiting your review</div></div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="navTo('disputes')">Review →</button>
+      </div>
+    </div>
+  `);
+}
+
+/* ═══════════════════════════════════════════════════════
+   ADMIN — LIVE MAP
+═══════════════════════════════════════════════════════ */
+function renderLiveMap(){
+  setPage(`
+    <div class="section-head">Live Map</div>
+    <div class="section-sub">All active drivers and rides in real time</div>
+    ${buildMap(400,'active')}
+    <div class="grid-4 mt-4">
+      ${STATE.drivers.map(d=>`
+        <div class="card-sm">
+          <div class="flex items-center gap-2 mb-1">
+            <div class="status-dot ${d.status}"></div>
+            <div class="font-600 text-sm">${d.name.split(' ')[0]}</div>
+          </div>
+          <div class="text-xs muted">${d.plate} · ${d.category}</div>
+          <div class="text-xs muted">${d.lat.toFixed(0)}°S ${d.lng.toFixed(0)}°E</div>
+        </div>
+      `).join('')}
+    </div>
+  `);
+}
+
+/* ═══════════════════════════════════════════════════════
+   ADMIN — DRIVERS
+═══════════════════════════════════════════════════════ */
+function renderManageDrivers(){
+  setPage(`
+    <div class="flex justify-between items-center mb-4" style="flex-wrap:wrap;gap:12px">
+      <div><div class="section-head">Manage Drivers</div><div class="section-sub">Approve, suspend, or review driver accounts</div></div>
+      <button class="btn btn-primary" onclick="showAddDriver()">+ Add Driver</button>
+    </div>
+    <table class="table" style="background:var(--panel);border-radius:var(--r-lg);overflow:hidden;margin-bottom:0">
+      <thead><tr><th>Driver</th><th>Category</th><th>Vehicle</th><th>Rating</th><th>Trips</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="drivers-table">
+        ${STATE.drivers.map(d=>`
+          <tr id="drow-${d.id}">
+            <td><div class="font-600">${d.name}</div><div class="text-xs muted">${d.plate}</div></td>
+            <td><span class="badge badge-gray">${d.category}</span></td>
+            <td class="muted text-sm">${d.vehicle}</td>
+            <td>${stars(d.rating)} ${d.rating}</td>
+            <td>${d.trips.toLocaleString()}</td>
+            <td><span class="badge ${d.status==='online'?'badge-green':d.status==='busy'?'badge-yellow':'badge-gray'}">${d.status}</span></td>
+            <td>
+              <div class="flex gap-2">
+                <button class="btn btn-ghost btn-sm" onclick="viewDriver('${d.id}')">View</button>
+                <button class="btn btn-red btn-sm" onclick="suspendDriver('${d.id}','${d.name}')">Suspend</button>
+              </div>
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `);
+}
+
+function suspendDriver(id, name){
+  showModal(`
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <h2 style="color:var(--red)">Suspend Driver</h2>
+      <p class="muted text-sm mt-2 mb-4">Suspending <strong>${name}</strong> will remove them from the platform immediately.</p>
+      <div class="form-group"><label class="label">Reason</label>
+        <select class="input" id="suspend-reason">
+          <option>Safety violation</option><option>Customer complaints</option><option>Document expiry</option><option>Fatigue limit exceeded</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="label">Duration</label>
+        <select class="input"><option>24 hours</option><option>7 days</option><option>30 days</option><option>Permanent</option></select>
+      </div>
+      <div class="flex gap-3">
+        <button class="btn btn-red" style="flex:1" onclick="closeModal();toast('${name} suspended','warn',5000)">Confirm Suspend</button>
+        <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      </div>
+    </div>
+  `);
+}
+
+function viewDriver(id){
+  const d=STATE.drivers.find(x=>x.id===id);
+  if(!d)return;
+  showModal(`
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <h2>${d.name}</h2>
+      <div class="muted text-sm mb-3">${d.vehicle} · ${d.plate} · ${d.category}</div>
+      <div class="grid-2 mb-3" style="gap:10px">
+        <div class="card-sm"><div class="stat-label">Rating</div><div class="font-700">${d.rating} ⭐</div></div>
+        <div class="card-sm"><div class="stat-label">Total trips</div><div class="font-700">${d.trips.toLocaleString()}</div></div>
+      </div>
+      <div class="flex gap-3 mt-2">
+        <button class="btn btn-ghost" style="flex:1" onclick="closeModal();toast('Warning issued to '+d.name,'warn')">Issue Warning</button>
+        <button class="btn btn-red" onclick="closeModal();suspendDriver('${d.id}','${d.name}')">Suspend</button>
+      </div>
+    </div>
+  `);
+}
+
+function showAddDriver(){
+  showModal(`
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <h2>Add New Driver</h2>
+      <p class="muted text-sm mb-4">Fill details to onboard a new driver</p>
+      <div class="form-group"><label class="label">Full name</label><input class="input" placeholder="Driver full name" id="nd-name"></div>
+      <div class="form-group"><label class="label">Phone</label><input class="input" placeholder="+254 7XX XXX XXX" id="nd-phone"></div>
+      <div class="form-group"><label class="label">Vehicle</label><input class="input" placeholder="Make, model, year" id="nd-vehicle"></div>
+      <div class="form-group"><label class="label">Number plate</label><input class="input" placeholder="KXX XXXZ" id="nd-plate"></div>
+      <div class="form-group"><label class="label">Category</label>
+        <select class="input" id="nd-cat"><option>Standard</option><option>Premium</option><option>Moto</option><option>Minivan</option></select>
+      </div>
+      <button class="btn btn-primary w-full" onclick="addDriver()">Create Driver Account</button>
+    </div>
+  `);
+}
+
+function addDriver(){
+  const name=document.getElementById('nd-name')?.value;
+  const plate=document.getElementById('nd-plate')?.value;
+  const vehicle=document.getElementById('nd-vehicle')?.value;
+  const cat=document.getElementById('nd-cat')?.value;
+  if(!name||!plate){toast('Fill required fields','warn');return;}
+  STATE.drivers.push({id:'d'+Date.now(),name,rating:5,trips:0,vehicle:vehicle||'TBD',plate,category:cat,status:'offline',lat:55,lng:55});
+  closeModal();
+  toast(name+' added successfully','success');
+  renderManageDrivers();
+}
+
+/* ═══════════════════════════════════════════════════════
+   ADMIN — PRICING
+═══════════════════════════════════════════════════════ */
+function renderPricing(){
+  const p=STATE.adminPricing;
+  setPage(`
+    <div class="section-head">Pricing Control</div>
+    <div class="section-sub">Set base rates, surge multipliers, and promo codes</div>
+    <div class="grid-2 gap-4">
+      <div class="card">
+        <div class="font-700 mb-4">Base Fare Settings</div>
+        <div class="form-group">
+          <label class="label">Base fare (KES)</label>
+          <input class="input" type="number" value="${p.base}" id="p-base" oninput="updatePricePreview()">
+        </div>
+        <div class="form-group">
+          <label class="label">Per km (KES)</label>
+          <input class="input" type="number" value="${p.perKm}" id="p-km" oninput="updatePricePreview()">
+        </div>
+        <div class="form-group">
+          <label class="label">Per minute (KES)</label>
+          <input class="input" type="number" value="${p.perMin}" id="p-min" oninput="updatePricePreview()">
+        </div>
+        <div class="card-sm mb-4" style="background:var(--surface)">
+          <div class="text-xs muted mb-1">Example: 8 km, 22 min ride</div>
+          <div class="font-700 accent text-lg" id="price-preview">—</div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="flex items-center justify-between mb-3">
+          <div><div class="font-600">⚡ Surge Pricing</div><div class="text-xs muted">Activate during peak demand</div></div>
+          <label class="toggle">
+            <input type="checkbox" ${p.surgActive?'checked':''} onchange="toggleSurge(this.checked)">
+            <div class="toggle-track"></div>
+          </label>
+        </div>
+        <div class="form-group">
+          <label class="label">Surge multiplier</label>
+          <input class="input" type="number" step="0.1" min="1" max="4" value="${p.surge}" id="p-surge" oninput="STATE.adminPricing.surge=parseFloat(this.value)||1.2">
+        </div>
+        <button class="btn btn-primary w-full" onclick="savePricing()">Save Pricing</button>
+      </div>
+
+      <div>
+        <div class="card mb-4">
+          <div class="font-600 mb-3">Category Rates</div>
+          ${[
+            {cat:'Standard',base:50,km:18,min:3},
+            {cat:'Premium',base:150,km:45,min:8},
+            {cat:'Moto',base:30,km:10,min:2},
+            {cat:'Minivan',base:100,km:30,min:5},
+          ].map(c=>`
+            <div class="flex justify-between items-center" style="padding:8px 0;border-bottom:0.5px solid var(--border)">
+              <span class="font-600 text-sm">${c.cat}</span>
+              <div class="text-xs muted">Base: KES ${c.base} · +${c.km}/km · +${c.min}/min</div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="card">
+          <div class="font-600 mb-3">🎫 Promo Codes</div>
+          <div class="form-group"><label class="label">Code</label><input class="input" placeholder="e.g. FIRST50" id="promo-code"></div>
+          <div class="form-group"><label class="label">Discount (%)</label><input class="input" type="number" placeholder="20" id="promo-pct"></div>
+          <div class="form-group"><label class="label">Max uses</label><input class="input" type="number" placeholder="100" id="promo-max"></div>
+          <button class="btn btn-ghost" onclick="createPromo()">Create Promo Code</button>
+        </div>
+      </div>
+    </div>
+  `);
+  updatePricePreview();
+}
+
+function updatePricePreview(){
+  const base=parseFloat(document.getElementById('p-base')?.value)||50;
+  const km=parseFloat(document.getElementById('p-km')?.value)||18;
+  const min=parseFloat(document.getElementById('p-min')?.value)||3;
+  const total=Math.round(base+8.4*km+22*min);
+  const el=document.getElementById('price-preview');
+  if(el)el.textContent=formatKES(total);
+}
+
+function toggleSurge(on){
+  STATE.adminPricing.surgActive=on;
+  toast(on?'⚡ Surge pricing ACTIVATED for all zones':'Surge pricing deactivated',on?'warn':'info');
+}
+
+function savePricing(){
+  STATE.adminPricing.base=parseFloat(document.getElementById('p-base')?.value)||50;
+  STATE.adminPricing.perKm=parseFloat(document.getElementById('p-km')?.value)||18;
+  STATE.adminPricing.perMin=parseFloat(document.getElementById('p-min')?.value)||3;
+  toast('Pricing updated and live','success');
+}
+
+function createPromo(){
+  const code=document.getElementById('promo-code')?.value;
+  const pct=document.getElementById('promo-pct')?.value;
+  if(!code||!pct){toast('Fill all promo fields','warn');return;}
+  toast(`Promo code "${code.toUpperCase()}" (${pct}% off) created`,'success');
+}
+
+/* ═══════════════════════════════════════════════════════
+   ADMIN — DISPUTES
+═══════════════════════════════════════════════════════ */
+function renderDisputes(){
+  setPage(`
+    <div class="section-head">Dispute Resolution</div>
+    <div class="section-sub">Review and resolve passenger/driver disputes</div>
+    ${STATE.disputes.map(d=>`
+      <div class="card mb-3" style="border-left:3px solid ${d.status==='open'?'var(--red)':'var(--green)'};border-radius:0 var(--r-lg) var(--r-lg) 0">
+        <div class="flex justify-between items-start mb-2">
+          <div>
+            <div class="font-700">${d.type} <span class="badge ${d.status==='open'?'badge-red':'badge-green'} ml-1">${d.status}</span></div>
+            <div class="text-xs muted">${d.id} · ${d.date}</div>
+          </div>
+        </div>
+        <div class="grid-2 mb-3" style="gap:10px">
+          <div class="card-sm"><div class="text-xs muted">Passenger</div><div class="font-600 text-sm">${d.passenger}</div></div>
+          <div class="card-sm"><div class="text-xs muted">Driver</div><div class="font-600 text-sm">${d.driver}</div></div>
+        </div>
+        ${d.status==='open'?`
+          <div class="flex gap-3">
+            <button class="btn btn-green btn-sm" onclick="resolveDispute('${d.id}','passenger')">Rule for Passenger</button>
+            <button class="btn btn-ghost btn-sm" onclick="resolveDispute('${d.id}','driver')">Rule for Driver</button>
+            <button class="btn btn-ghost btn-sm" onclick="toast('Viewing trip GPS replay...','info')">View Trip Replay</button>
+          </div>
+        `:'<div class="badge badge-green">Resolved</div>'}
+      </div>
+    `).join('')}
+  `);
+}
+
+function resolveDispute(id, ruledFor){
+  const d=STATE.disputes.find(x=>x.id===id);
+  if(d)d.status='resolved';
+  toast(`Dispute ${id} resolved in favour of ${ruledFor}`,'success');
+  renderDisputes();
+}
+
+/* ═══════════════════════════════════════════════════════
+   ADMIN — REPORTS
+═══════════════════════════════════════════════════════ */
+function renderReports(){
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const vals=[42000,38000,55000,61000,84000,92000,73000];
+  const max=Math.max(...vals);
+  setPage(`
+    <div class="section-head">Revenue Reports</div>
+    <div class="section-sub">Weekly performance analytics</div>
+    <div class="grid-4 mb-4">
+      <div class="stat-card"><div class="stat-label">Week revenue</div><div class="stat-val accent">KES 445K</div><div class="stat-delta"><span class="up">↑ 18%</span></div></div>
+      <div class="stat-card"><div class="stat-label">Total rides</div><div class="stat-val">1,284</div><div class="stat-delta"><span class="up">↑ 221</span></div></div>
+      <div class="stat-card"><div class="stat-label">Avg fare</div><div class="stat-val">KES 347</div><div class="stat-delta">+KES 24 vs last wk</div></div>
+      <div class="stat-card"><div class="stat-label">Platform income</div><div class="stat-val green">KES 66.7K</div><div class="stat-delta">15% cut</div></div>
+    </div>
+    <div class="card mb-4">
+      <div class="font-600 mb-4">Daily Revenue — This Week</div>
+      <div style="display:flex;align-items:flex-end;gap:12px;height:160px;padding-bottom:28px;position:relative">
+        <div style="position:absolute;bottom:28px;left:0;right:0;height:0.5px;background:var(--border)"></div>
+        ${days.map((d,i)=>`
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px">
+            <div style="font-size:10px;color:var(--muted);font-weight:600">${formatKES(vals[i]).replace('KES ','')}</div>
+            <div style="width:100%;background:${i===4?'var(--accent)':'#2dd4bf'};border-radius:4px 4px 0 0;height:${Math.round(vals[i]/max*110)}px;transition:height .3s;opacity:${i===4?1:.75}"></div>
+            <div style="font-size:11px;color:var(--muted)">${d}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="grid-2 gap-4">
+      <div class="card">
+        <div class="font-600 mb-3">Rides by Category</div>
+        ${[{cat:'Standard',pct:64,col:'var(--teal)'},{cat:'Premium',pct:18,col:'var(--purple)'},{cat:'Moto',pct:12,col:'var(--accent)'},{cat:'Minivan',pct:6,col:'var(--blue)'}].map(c=>`
+          <div class="mb-3">
+            <div class="flex justify-between text-sm mb-1"><span>${c.cat}</span><span class="font-600">${c.pct}%</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:${c.pct}%;background:${c.col}"></div></div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="card">
+        <div class="font-600 mb-3">Top Drivers This Week</div>
+        ${STATE.drivers.sort((a,b)=>b.trips-a.trips).map((d,i)=>`
+          <div class="flex items-center gap-3" style="padding:8px 0;border-bottom:0.5px solid var(--border)">
+            <div style="font-size:14px;font-weight:800;color:var(--muted);width:20px">${i+1}</div>
+            <div style="flex:1"><div class="text-sm font-600">${d.name}</div><div class="text-xs muted">${d.category}</div></div>
+            <div class="text-sm font-600 accent">${d.trips.toLocaleString()} trips</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `);
+}
+
+/* ═══════════════════════════════════════════════════════
+   ADMIN — NOTIFICATIONS
+═══════════════════════════════════════════════════════ */
+function renderNotifications(){
+  setPage(`
+    <div class="section-head">Broadcast Notifications</div>
+    <div class="section-sub">Send push notifications to users or drivers</div>
+    <div class="grid-2 gap-4">
+      <div class="card">
+        <div class="font-700 mb-4">📣 New Broadcast</div>
+        <div class="form-group">
+          <label class="label">Target audience</label>
+          <select class="input" id="notif-target">
+            <option>All users</option>
+            <option>Passengers only</option>
+            <option>Drivers only</option>
+            <option>Nairobi CBD zone</option>
+            <option>Westlands zone</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="label">Notification title</label>
+          <input class="input" placeholder="e.g. Weekend Promo!" id="notif-title">
+        </div>
+        <div class="form-group">
+          <label class="label">Message</label>
+          <textarea class="input" rows="4" placeholder="Your message here…" id="notif-body" style="resize:none"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="label">Type</label>
+          <select class="input" id="notif-type">
+            <option>📣 General announcement</option>
+            <option>🎫 Promo / discount</option>
+            <option>⚡ Surge alert</option>
+            <option>⚠️ Safety alert</option>
+          </select>
+        </div>
+        <button class="btn btn-primary w-full" onclick="sendBroadcast()">📤 Send Broadcast</button>
+      </div>
+      <div class="card">
+        <div class="font-600 mb-3">Recent Broadcasts</div>
+        ${[
+          {title:'Weekend surge alert',target:'All drivers',time:'Today 08:00',type:'⚡'},
+          {title:'New promo: RIDE20',target:'All passengers',time:'Yesterday 14:30',type:'🎫'},
+          {title:'App update available',target:'All users',time:'May 3 09:00',type:'📣'},
+        ].map(n=>`
+          <div class="flex items-start gap-3" style="padding:10px 0;border-bottom:0.5px solid var(--border)">
+            <span style="font-size:18px">${n.type}</span>
+            <div style="flex:1">
+              <div class="font-600 text-sm">${n.title}</div>
+              <div class="text-xs muted">${n.target} · ${n.time}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `);
+}
+
+function sendBroadcast(){
+  const title=document.getElementById('notif-title')?.value;
+  const target=document.getElementById('notif-target')?.value;
+  if(!title){toast('Enter a notification title','warn');return;}
+  toast(`Broadcast sent to ${target}: "${title}"`,'success');
+  document.getElementById('notif-title').value='';
+  document.getElementById('notif-body').value='';
+}
+
+/* ═══════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════ */
+window.onload=()=>{
+  // Quick entry hint
+  setTimeout(()=>{
+    if(!STATE.role){
+      const tips=['Click any portal to enter','Passenger · Driver · Admin — all available','Full demo — no login required'];
+      tips.forEach((t,i)=>setTimeout(()=>toast(t,'info',3000),i*3500));
+    }
+  },1000);
+};
+</script>
+</body>
+</html>
